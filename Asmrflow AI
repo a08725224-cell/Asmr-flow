@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASMR Flow Generator | by Joseph Htang Bue</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Myanmar Text', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    color: #e0e0e0;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    background: linear-gradient(90deg, #a78bfa, #f472b6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 0.85rem;
+    margin-bottom: 24px;
+  }
+  .input-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid #4b5563;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: #a78bfa; }
+  button {
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  button:hover { transform: translateY(-2px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .scene-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9ca3af;
+    font-size: 0.9rem;
+  }
+  .scene-count select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border: 1px solid #4b5563;
+  }
+  .scene {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-left: 4px solid #a78bfa;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .scene-num {
+    font-size: 0.75rem;
+    color: #a78bfa;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .scene-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f472b6;
+    margin-bottom: 8px;
+  }
+  .scene-desc { line-height: 1.6; color: #d1d5db; font-size: 0.95rem; }
+  .scene-sound {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #60a5fa;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+  }
+  .status {
+    text-align: center;
+    padding: 20px;
+    color: #9ca3af;
+    font-size: 0.95rem;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding: 20px;
+    color: #6b7280;
+    font-size: 0.8rem;
+  }
+  .footer strong { color: #a78bfa; }
+  .error {
+    color: #f87171;
+    background: rgba(248,113,113,0.1);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎧 ASMR Flow Generator</h1>
+  <p class="subtitle">Powered by Joseph Htang Bue</p>
+
+  <div class="input-box">
+    <input type="text" id="titleInput" placeholder="ASMR title ထည့်ပါ... (ဥပမာ: Rainy Night Sleep)" />
+    <select id="countSelect">
+      <option value="10">10 Scenes</option>
+      <option value="15">15 Scenes</option>
+      <option value="20" selected>20 Scenes</option>
+    </select>
+    <button id="generateBtn">✨ Generate</button>
+  </div>
+
+  <div id="output"></div>
+</div>
+
+<div class="footer">
+  Built with ❤️ by <strong>Joseph Htang Bue</strong>
+</div>
+
+<script>
+const API_URL = "https://text.pollinations.ai/openai";
+
+const generateBtn = document.getElementById('generateBtn');
+const titleInput = document.getElementById('titleInput');
+const countSelect = document.getElementById('countSelect');
+const output = document.getElementById('output');
+
+async function generateScenes() {
+  const title = titleInput.value.trim();
+  if (!title) {
+    output.innerHTML = '<div class="error">⚠️ Title ထည့်ပါဦး။</div>';
+    return;
+  }
+
+  const count = parseInt(countSelect.value);
+  generateBtn.disabled = true;
+  output.innerHTML = '<div class="status">⏳ Generating scenes... ခဏစောင့်ပါ...</div>';
+
+  const prompt = `You are an ASMR video script writer. Create exactly ${count} ASMR scenes for a video titled "${title}".
+
+Return ONLY valid JSON array (no markdown, no code fences) with this exact structure:
+[
+  {
+    "scene": 1,
+    "title": "Scene title (short)",
+    "description": "Detailed ASMR scene description (2-3 sentences, vivid sensory detail)",
+    "sound": "Primary sound/triggers used (e.g., rain, tapping, whispers, brushing)"
+  }
+]
+
+Rules:
+- Exactly ${count} scenes
+- Progressive, relaxing narrative arc
+- Focus on ASMR triggers (whispers, tapping, rain, crinkles, brushing, etc.)
+- Each scene 2-3 sentences description
+- Scene titles short and evocative
+- Return ONLY the JSON array, nothing else`;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: "openai",
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.8
+      })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    let text = data.choices?.[0]?.message?.content || "";
+
+    // Clean markdown fences if present
+    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+
+    // Extract JSON array
+    const start = text.indexOf('[');
+    const end = text.lastIndexOf(']');
+    if (start === -1 || end === -1) throw new Error("JSON not found");
+    const jsonStr = text.slice(start, end + 1);
+
+    const scenes = JSON.parse(jsonStr);
+    renderScenes(scenes);
+  } catch (err) {
+    console.error(err);
+    output.innerHTML = `<div class="error">❌ Error: ${err.message}. ပြန်ကြိုးစားပါ။</div>`;
+  } finally {
+    generateBtn.disabled = false;
+  }
+}
+
+function renderScenes(scenes) {
+  output.innerHTML = '';
+  scenes.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'scene';
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = `
+      <div class="scene-num">SCENE ${s.scene || i + 1}</div>
+      <div class="scene-title">${escapeHtml(s.title || 'Untitled')}</div>
+      <div class="scene-desc">${escapeHtml(s.description || '')}</div>
+      ${s.sound ? `<div class="scene-sound">🔊 ${escapeHtml(s.sound)}</div>` : ''}
+    `;
+    output.appendChild(div);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+generateBtn.addEventListener('click', generateScenes);
+titleInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') generateScenes();
+});
+</script>
+</body>
+</html>
