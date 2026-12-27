@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10132b"><meta name="description" content="AI ASMR and animation scene prompt generator">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/app-icon.png">
+  <link rel="apple-touch-icon" href="/app-icon.png"><link rel="stylesheet" href="/style.css">
+  <title>AI Animation Studio</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/app-icon.png" alt="AI Animation Studio"><span>AI Animation <b>Studio</b></span></a>
+  <button class="icon-btn" id="settingsOpen" aria-label="Settings" title="Settings">⚙</button>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">CREATE • IMAGINE • ANIMATE</div>
+    <h1>Turn your idea into<br><span>AI video prompts.</span></h1>
+    <p>ခေါင်းစဉ်တစ်ကြောင်းရေးရုံနဲ့ Scene by Scene Prompt များ ဖန်တီးပါ။</p>
+  </section>
+
+  <section class="panel">
+    <label for="storyTitle">သင့်ဗီဒီယိုခေါင်းစဉ် (Title)</label>
+    <textarea id="storyTitle" rows="2" placeholder="ဥပမာ - မိန်းကလေးတစ်ယောက် တောထဲမှာ မြစ်ချိုး၊ ငါးဖမ်းပြီး ချက်ပြုတ်ခြင်း"></textarea>
+    <div class="field-grid">
+      <div><label for="mode">Video Type</label><select id="mode">
+        <option value="asmr">ASMR Daily Life</option><option value="animation">Animation Story</option><option value="adventure">Adventure Animation</option>
+      </select></div>
+      <div><label for="style">Art Style</label><select id="style">
+        <option>Anime style</option><option>Ghibli-inspired 3D</option><option>Cute 3D Cartoon</option><option>Pixar-like 3D</option><option>Realistic cinematic</option><option>Comic book</option>
+      </select></div>
+      <div><label for="ratio">Aspect Ratio</label><select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option></select></div>
+      <div><label for="sceneCount">Number of Scenes</label><select id="sceneCount"><option>20</option><option>15</option><option>10</option><option>5</option></select></div>
+      <div><label for="seconds">Seconds per Scene</label><select id="seconds"><option>10</option><option>5</option><option>8</option><option>15</option><option>20</option></select></div>
+      <div><label for="extra">Extra details (optional)</label><input id="extra" placeholder="ဥပမာ - မိုးဖွဲဖွဲ၊ တောအုပ်၊ မီးဖိုချောင်"></div>
+    </div>
+    <button class="primary" id="generateBtn"><span>✦</span> Generate Scene Prompts</button>
+    <p class="hint">Scene တစ်ခန်းစီကို သီးခြားကူးယူနိုင်ပြီး Scene 20 အထိ ထုတ်ပေးနိုင်ပါတယ်။</p>
+  </section>
+
+  <section class="output-head"><div><h2>Your Scenes</h2><p id="status">ခေါင်းစဉ်ရေးပြီး Generate ကိုနှိပ်ပါ။</p></div>
+    <div class="output-actions"><button class="secondary" id="copyAll" disabled>Copy All</button><button class="secondary" id="download" disabled>Download TXT</button></div>
+  </section>
+  <section id="results" class="results"></section>
+
+  <section class="tools">
+    <h2>More Creative Tools</h2>
+    <div class="tool-grid">
+      <button class="tool-card" id="imagePromptBtn"><span>🖼️</span><b>Image Prompt</b><small>ပုံဖန်တီးရန် Prompt ထုတ်မယ်</small></button>
+      <button class="tool-card" id="animationBtn"><span>🎬</span><b>Animation Prompt</b><small>ဇာတ်လမ်း Animation Prompt</small></button>
+      <button class="tool-card" id="asmrBtn"><span>🎧</span><b>ASMR Prompt</b><small>ASMR Scene Prompt</small></button>
+    </div>
+  </section>
+  <footer>AI Animation Studio <span>•</span> Prompt Creator</footer>
+</main>
+
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <section class="settings-card">
+    <div class="settings-title"><h2>Settings</h2><button class="icon-btn" id="settingsClose">✕</button></div>
+    <p>App Preferences</p>
+    <div class="setting-row"><span>Default Style</span><select id="defaultStyle"><option>Anime style</option><option>Ghibli-inspired 3D</option><option>Cute 3D Cartoon</option><option>Pixar-like 3D</option><option>Realistic cinematic</option><option>Comic book</option></select></div>
+    <div class="setting-row"><span>Default Scenes</span><select id="defaultScenes"><option>20</option><option>15</option><option>10</option><option>5</option></select></div>
+    <div class="setting-row"><span>Default Ratio</span><select id="defaultRatio"><option>9:16</option><option>16:9</option><option>1:1</option></select></div>
+    <div class="setting-note">API Key ကို GitHub ပေါ် မတင်ပါနှင့်။ Server ရဲ့ Environment Variables ထဲမှာသာ ထည့်ပါ။</div>
+    <div class="powered">Powered by <b>Salai Htang Bue</b></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body></html>
